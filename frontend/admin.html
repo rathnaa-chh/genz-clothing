@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DRIP HAUS - Admin Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=JetBrains+Mono:wght@400;600&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .font-display { font-family: 'Inter', sans-serif; }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    
+    .animate-slide-in { animation: slide-in 0.4s ease-out forwards; }
+    .animate-fade-in { animation: fade-in 0.3s ease-out forwards; }
+    .animate-pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+    
+    .stat-card:hover {
+      transform: translateY(-4px);
+    }
+    
+    .sidebar-link.active {
+      font-weight: 600;
+    }
+    
+    .sidebar-link:hover {
+      transform: translateX(4px);
+    }
+    
+    .toast {
+      animation: slide-in 0.3s ease-out forwards;
+    }
+    
+    .loading-spinner {
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top-color: white;
+      animation: spin 0.6s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+ </head>
+ <body class="h-full font-display">
+  <div id="app" class="h-full w-full flex overflow-hidden"><!-- Toast Notification -->
+   <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+    <div class="px-6 py-3 rounded-lg font-medium shadow-lg toast flex items-center gap-2">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+     </svg><span id="toast-message">Success!</span>
+    </div>
+   </div><!-- Sidebar -->
+   <aside id="sidebar" class="w-64 border-r flex flex-col">
+    <div class="p-6 border-b">
+     <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center text-xl">
+       🔥
+      </div>
+      <div>
+       <h1 id="store-name" class="font-bold text-lg">DRIP HAUS</h1>
+       <p class="text-xs opacity-60">Admin Panel</p>
+      </div>
+     </div>
+    </div>
+    <nav class="flex-1 p-4 space-y-1"><button class="sidebar-link active w-full text-left px-4 py-3 rounded-lg transition-all duration-200 flex items-center gap-3" data-view="dashboard"> <span class="text-lg">📊</span> <span>Dashboard</span> </button> <button class="sidebar-link w-full text-left px-4 py-3 rounded-lg transition-all duration-200 flex items-center gap-3" data-view="products"> <span class="text-lg">📦</span> <span>Products</span> </button> <button class="sidebar-link w-full text-left px-4 py-3 rounded-lg transition-all duration-200 flex items-center gap-3" data-view="orders"> <span class="text-lg">🛒</span> <span>Orders</span> </button> <button class="sidebar-link w-full text-left px-4 py-3 rounded-lg transition-all duration-200 flex items-center gap-3" data-view="analytics"> <span class="text-lg">📈</span> <span>Analytics</span> </button>
+    </nav>
+    <div class="p-4 border-t">
+     <div class="flex items-center gap-3 px-4 py-3 rounded-lg">
+      <div class="w-8 h-8 rounded-full flex items-center justify-center text-sm">
+       👤
+      </div>
+      <div class="flex-1 min-w-0">
+       <p class="text-sm font-medium truncate">Admin User</p>
+       <p class="text-xs opacity-60">admin@driphaus.com</p>
+      </div>
+     </div>
+    </div>
+   </aside><!-- Main Content -->
+   <main class="flex-1 overflow-auto"><!-- Dashboard View -->
+    <div id="dashboard-view" class="view"><!-- Header -->
+     <header class="border-b px-8 py-6">
+      <div class="flex items-center justify-between">
+       <div>
+        <h2 id="dashboard-title" class="text-3xl font-bold mb-2">Dashboard Overview</h2>
+        <p class="opacity-60">Welcome back! Here's what's happening with your store today.</p>
+       </div><button id="refresh-btn" class="px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg><span>Refresh</span> </button>
+      </div>
+     </header><!-- Stats Grid -->
+     <div class="p-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8"><!-- Total Products -->
+       <div class="stat-card rounded-xl p-6 transition-all duration-200">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 rounded-lg flex items-center justify-center text-2xl">
+          📦
+         </div><span class="text-xs font-medium px-2 py-1 rounded-full">Live</span>
+        </div>
+        <p class="text-sm opacity-60 mb-1">Total Products</p>
+        <p id="stat-products" class="text-3xl font-bold">0</p>
+       </div><!-- Total Revenue -->
+       <div class="stat-card rounded-xl p-6 transition-all duration-200">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 rounded-lg flex items-center justify-center text-2xl">
+          💰
+         </div><span class="text-xs font-medium px-2 py-1 rounded-full">+12%</span>
+        </div>
+        <p class="text-sm opacity-60 mb-1">Total Revenue</p>
+        <p id="stat-revenue" class="text-3xl font-bold">$0</p>
+       </div><!-- Total Orders -->
+       <div class="stat-card rounded-xl p-6 transition-all duration-200">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 rounded-lg flex items-center justify-center text-2xl">
+          🛒
+         </div><span class="text-xs font-medium px-2 py-1 rounded-full">+8%</span>
+        </div>
+        <p class="text-sm opacity-60 mb-1">Total Orders</p>
+        <p id="stat-orders" class="text-3xl font-bold">0</p>
+       </div><!-- Low Stock -->
+       <div class="stat-card rounded-xl p-6 transition-all duration-200">
+        <div class="flex items-center justify-between mb-4">
+         <div class="w-12 h-12 rounded-lg flex items-center justify-center text-2xl">
+          ⚠️
+         </div><span class="text-xs font-medium px-2 py-1 rounded-full">Alert</span>
+        </div>
+        <p class="text-sm opacity-60 mb-1">Low Stock Items</p>
+        <p id="stat-low-stock" class="text-3xl font-bold">0</p>
+       </div>
+      </div><!-- Recent Activity -->
+      <div class="rounded-xl p-6">
+       <h3 class="text-xl font-bold mb-4">Recent Activity</h3>
+       <div id="activity-list" class="space-y-3">
+        <div class="flex items-center gap-4 p-4 rounded-lg opacity-60"><span class="text-2xl">📊</span>
+         <div class="flex-1">
+          <p class="font-medium">No recent activity</p>
+          <p class="text-sm opacity-60">Start by adding products to your store</p>
+         </div>
+        </div>
+       </div>
+      </div>
+     </div>
+    </div><!-- Products View -->
+    <div id="products-view" class="view hidden"><!-- Header -->
+     <header class="border-b px-8 py-6">
+      <div class="flex items-center justify-between">
+       <div>
+        <h2 class="text-3xl font-bold mb-2">Product Management</h2>
+        <p class="opacity-60">Manage your product inventory and pricing</p>
+       </div><button id="add-product-btn" class="px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center gap-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+        </svg><span>Add Product</span> </button>
+      </div>
+     </header><!-- Products List -->
+     <div class="p-8">
+      <div id="products-list" class="space-y-4"><!-- Products will be rendered here -->
+      </div>
+     </div>
+    </div><!-- Orders View -->
+    <div id="orders-view" class="view hidden">
+     <header class="border-b px-8 py-6">
+      <h2 class="text-3xl font-bold mb-2">Orders</h2>
+      <p class="opacity-60">Track and manage customer orders</p>
+     </header>
+     <div class="p-8">
+      <div class="rounded-xl p-12 text-center opacity-60"><span class="text-6xl mb-4 block">🛒</span>
+       <p class="text-xl font-medium mb-2">No Orders Yet</p>
+       <p class="text-sm">Orders will appear here once customers start purchasing</p>
+      </div>
+     </div>
+    </div><!-- Analytics View -->
+    <div id="analytics-view" class="view hidden">
+     <header class="border-b px-8 py-6">
+      <h2 class="text-3xl font-bold mb-2">Analytics</h2>
+      <p class="opacity-60">View detailed insights about your store performance</p>
+     </header>
+     <div class="p-8">
+      <div class="rounded-xl p-12 text-center opacity-60"><span class="text-6xl mb-4 block">📈</span>
+       <p class="text-xl font-medium mb-2">Analytics Coming Soon</p>
+       <p class="text-sm">Track sales trends, customer behavior, and more</p>
+      </div>
+     </div>
+    </div>
+   </main><!-- Add/Edit Product Modal -->
+   <div id="product-modal-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300"></div>
+   <div id="product-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl z-50 rounded-2xl shadow-2xl p-8 opacity-0 scale-95 transition-all duration-300 pointer-events-none max-h-[90%] overflow-auto">
+    <div class="flex items-center justify-between mb-6">
+     <h3 id="modal-title" class="text-2xl font-bold">Add New Product</h3><button id="close-modal" class="p-2 rounded-lg transition-colors">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+      </svg></button>
+    </div>
+    <form id="product-form" class="space-y-4">
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="product-name" class="block text-sm font-medium mb-2">Product Name</label> <input type="text" id="product-name" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2" placeholder="Oversized Graphic Tee" required>
+      </div>
+      <div><label for="product-price" class="block text-sm font-medium mb-2">Price ($)</label> <input type="number" id="product-price" step="0.01" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2" placeholder="49.99" required>
+      </div>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="product-emoji" class="block text-sm font-medium mb-2">Emoji Icon</label> <input type="text" id="product-emoji" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2" placeholder="👕" maxlength="2" required>
+      </div>
+      <div><label for="product-category" class="block text-sm font-medium mb-2">Category</label> <select id="product-category" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2" required> <option value="tops">Tops 👕</option> <option value="bottoms">Bottoms 👖</option> <option value="outerwear">Outerwear 🧥</option> <option value="accessories">Accessories 🧢</option> </select>
+      </div>
+     </div>
+     <div class="grid grid-cols-2 gap-4">
+      <div><label for="product-tag" class="block text-sm font-medium mb-2">Tag (Optional)</label> <input type="text" id="product-tag" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2" placeholder="NEW, HOT, SALE">
+      </div>
+      <div><label for="product-tag-color" class="block text-sm font-medium mb-2">Tag Color</label> <select id="product-tag-color" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2"> <option value="green">Green</option> <option value="red">Red</option> <option value="purple">Purple</option> <option value="pink">Pink</option> <option value="blue">Blue</option> <option value="gray">Gray</option> </select>
+      </div>
+     </div>
+     <div><label for="product-stock" class="block text-sm font-medium mb-2">Stock Quantity</label> <input type="number" id="product-stock" class="w-full px-4 py-3 rounded-lg focus:outline-none focus:ring-2" placeholder="100" required>
+     </div>
+     <div class="flex gap-4 pt-4"><button type="submit" id="submit-product-btn" class="flex-1 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105 flex items-center justify-center gap-2"> <span id="submit-btn-text">Add Product</span>
+       <div id="submit-spinner" class="w-5 h-5 loading-spinner hidden"></div></button> <button type="button" id="cancel-modal" class="px-6 py-3 rounded-lg font-medium transition-all duration-200 hover:scale-105"> Cancel </button>
+     </div>
+    </form>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      dashboard_title: 'Dashboard Overview',
+      store_name: 'DRIP HAUS',
+      background_color: '#0f0f0f',
+      surface_color: '#1a1a1a',
+      text_color: '#ffffff',
+      primary_action_color: '#3b82f6',
+      secondary_action_color: '#8b5cf6',
+      font_family: 'Inter',
+      font_size: 14
+    };
+
+    let config = { ...defaultConfig };
+    let currentView = 'dashboard';
+    let editingProduct = null;
+    let allProducts = [];
+
+    // Data SDK handler
+    const dataHandler = {
+      onDataChanged(data) {
+        allProducts = data;
+        updateDashboardStats();
+        renderProductsList();
+        updateActivityList();
+      }
+    };
+
+    // Initialize Data SDK
+    async function initDataSdk() {
+      if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+          console.error('Failed to initialize Data SDK');
+        }
+      }
+    }
+
+    // Apply styles
+    function applyStyles() {
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const text = config.text_color || defaultConfig.text_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      document.body.style.backgroundColor = bg;
+      document.body.style.color = text;
+      document.body.style.fontFamily = `${fontFamily}, sans-serif`;
+      document.body.style.fontSize = `${fontSize}px`;
+
+      // Sidebar
+      const sidebar = document.getElementById('sidebar');
+      sidebar.style.backgroundColor = surface;
+      sidebar.style.borderColor = `${text}15`;
+
+      // Sidebar brand box
+      const brandBox = document.querySelector('#sidebar .w-10.h-10.rounded-lg');
+      if (brandBox) brandBox.style.backgroundColor = primary;
+
+      // Sidebar links
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        const isActive = link.classList.contains('active');
+        link.style.backgroundColor = isActive ? `${primary}20` : 'transparent';
+        link.style.color = isActive ? primary : text;
+      });
+
+      // User avatar
+      const userAvatar = document.querySelector('#sidebar .w-8.h-8.rounded-full');
+      if (userAvatar) userAvatar.style.backgroundColor = `${primary}30`;
+
+      // Main content
+      document.querySelector('main').style.backgroundColor = bg;
+
+      // Headers
+      document.querySelectorAll('header').forEach(header => {
+        header.style.borderColor = `${text}15`;
+      });
+
+      // Buttons
+      const refreshBtn = document.getElementById('refresh-btn');
+      refreshBtn.style.backgroundColor = surface;
+      refreshBtn.style.color = text;
+
+      const addProductBtn = document.getElementById('add-product-btn');
+      addProductBtn.style.backgroundColor = primary;
+      addProductBtn.style.color = bg;
+
+      // Stat cards
+      document.querySelectorAll('.stat-card').forEach(card => {
+        card.style.backgroundColor = surface;
+        card.style.borderColor = `${text}10`;
+        
+        const icon = card.querySelector('.w-12.h-12.rounded-lg');
+        if (icon) icon.style.backgroundColor = `${primary}20`;
+        
+        const badge = card.querySelector('.text-xs.font-medium.px-2.py-1.rounded-full');
+        if (badge) {
+          badge.style.backgroundColor = `${primary}20`;
+          badge.style.color = primary;
+        }
+      });
+
+      // Activity section
+      const activitySection = document.querySelector('#dashboard-view .rounded-xl.p-6:last-child');
+      if (activitySection) activitySection.style.backgroundColor = surface;
+
+      // Empty states
+      document.querySelectorAll('.rounded-xl.p-12.text-center').forEach(empty => {
+        empty.style.backgroundColor = surface;
+      });
+
+      // Modal
+      const modal = document.getElementById('product-modal');
+      modal.style.backgroundColor = bg;
+
+      const modalInputs = document.querySelectorAll('#product-modal input, #product-modal select');
+      modalInputs.forEach(input => {
+        input.style.backgroundColor = surface;
+        input.style.color = text;
+        input.style.borderColor = `${text}20`;
+      });
+
+      const submitBtn = document.getElementById('submit-product-btn');
+      submitBtn.style.backgroundColor = primary;
+      submitBtn.style.color = bg;
+
+      const cancelBtn = document.getElementById('cancel-modal');
+      cancelBtn.style.backgroundColor = surface;
+      cancelBtn.style.color = text;
+
+      // Toast
+      const toast = document.querySelector('#toast > div');
+      if (toast) {
+        toast.style.backgroundColor = primary;
+        toast.style.color = bg;
+      }
+
+      // Update text content
+      document.getElementById('store-name').textContent = config.store_name || defaultConfig.store_name;
+      document.getElementById('dashboard-title').textContent = config.dashboard_title || defaultConfig.dashboard_title;
+    }
+
+    // Update dashboard stats
+    function updateDashboardStats() {
+      const totalProducts = allProducts.length;
+      const totalRevenue = allProducts.reduce((sum, p) => sum + (p.sold || 0) * p.price, 0);
+      const totalOrders = allProducts.reduce((sum, p) => sum + (p.sold || 0), 0);
+      const lowStock = allProducts.filter(p => p.stock < 10).length;
+
+      document.getElementById('stat-products').textContent = totalProducts;
+      document.getElementById('stat-revenue').textContent = `$${totalRevenue.toFixed(2)}`;
+      document.getElementById('stat-orders').textContent = totalOrders;
+      document.getElementById('stat-low-stock').textContent = lowStock;
+    }
+
+    // Update activity list
+    function updateActivityList() {
+      const activityList = document.getElementById('activity-list');
+      const surface = config.surface_color || defaultConfig.surface_color;
+      
+      if (allProducts.length === 0) {
+        activityList.innerHTML = `
+          <div class="flex items-center gap-4 p-4 rounded-lg opacity-60" style="background-color: ${surface};">
+            <span class="text-2xl">📊</span>
+            <div class="flex-1">
+              <p class="font-medium">No recent activity</p>
+              <p class="text-sm opacity-60">Start by adding products to your store</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const recentProducts = [...allProducts]
+        .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+        .slice(0, 5);
+
+      activityList.innerHTML = recentProducts.map(product => `
+        <div class="flex items-center gap-4 p-4 rounded-lg" style="background-color: ${surface};">
+          <span class="text-2xl">${product.emoji}</span>
+          <div class="flex-1">
+            <p class="font-medium">${product.name} added</p>
+            <p class="text-sm opacity-60">${new Date(product.createdAt).toLocaleString()}</p>
+          </div>
+          <span class="text-sm font-medium">$${product.price.toFixed(2)}</span>
+        </div>
+      `).join('');
+    }
+
+    // Render products list
+    function renderProductsList() {
+      const productsList = document.getElementById('products-list');
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      const bg = config.background_color || defaultConfig.background_color;
+
+      if (allProducts.length === 0) {
+        productsList.innerHTML = `
+          <div class="rounded-xl p-12 text-center opacity-60" style="background-color: ${surface};">
+            <span class="text-6xl mb-4 block">📦</span>
+            <p class="text-xl font-medium mb-2">No Products Yet</p>
+            <p class="text-sm">Click "Add Product" to start building your inventory</p>
+          </div>
+        `;
+        return;
+      }
+
+      productsList.innerHTML = allProducts.map((product, index) => `
+        <div class="rounded-xl p-6 flex items-center gap-6 animate-slide-in" style="background-color: ${surface}; animation-delay: ${index * 0.05}s; opacity: 0;">
+          <div class="w-20 h-20 rounded-xl flex items-center justify-center text-4xl" style="background-color: ${bg};">
+            ${product.emoji}
+          </div>
+          <div class="flex-1">
+            <div class="flex items-center gap-2 mb-1">
+              <h4 class="text-lg font-semibold">${product.name}</h4>
+              ${product.tag ? `<span class="text-xs font-bold px-2 py-1 rounded-full" style="background-color: ${getTagColor(product.tagColor)}; color: ${bg};">${product.tag}</span>` : ''}
+            </div>
+            <p class="text-sm opacity-60 mb-2">${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
+            <div class="flex items-center gap-4 text-sm">
+              <span class="font-medium" style="color: ${primary};">$${product.price.toFixed(2)}</span>
+              <span class="opacity-60">Stock: ${product.stock}</span>
+              <span class="opacity-60">Sold: ${product.sold || 0}</span>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="editProduct('${product.__backendId}')" class="px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105" style="background-color: ${bg};">
+              Edit
+            </button>
+            <button onclick="deleteProduct('${product.__backendId}')" class="px-4 py-2 rounded-lg font-medium transition-all duration-200 hover:scale-105" style="background-color: ${bg};">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getTagColor(color) {
+      const colors = {
+        green: '#22c55e',
+        red: '#ef4444',
+        purple: '#a855f7',
+        pink: '#ec4899',
+        gray: '#6b7280',
+        blue: '#3b82f6'
+      };
+      return colors[color] || '#3b82f6';
+    }
+
+    // Show toast
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // Toggle modal
+    function toggleModal(show) {
+      const overlay = document.getElementById('product-modal-overlay');
+      const modal = document.getElementById('product-modal');
+
+      if (show) {
+        overlay.classList.remove('hidden');
+        modal.classList.remove('pointer-events-none');
+        setTimeout(() => {
+          overlay.classList.remove('opacity-0');
+          modal.classList.remove('opacity-0', 'scale-95');
+        }, 10);
+      } else {
+        overlay.classList.add('opacity-0');
+        modal.classList.add('opacity-0', 'scale-95');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          modal.classList.add('pointer-events-none');
+        }, 300);
+      }
+    }
+
+    // Switch view
+    function switchView(viewName) {
+      currentView = viewName;
+      
+      document.querySelectorAll('.view').forEach(view => view.classList.add('hidden'));
+      document.getElementById(`${viewName}-view`).classList.remove('hidden');
+      
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        const isActive = link.dataset.view === viewName;
+        link.classList.toggle('active', isActive);
+        const primary = config.primary_action_color || defaultConfig.primary_action_color;
+        const text = config.text_color || defaultConfig.text_color;
+        link.style.backgroundColor = isActive ? `${primary}20` : 'transparent';
+        link.style.color = isActive ? primary : text;
+      });
+    }
+
+    // Add product
+    document.getElementById('add-product-btn').addEventListener('click', () => {
+      editingProduct = null;
+      document.getElementById('modal-title').textContent = 'Add New Product';
+      document.getElementById('submit-btn-text').textContent = 'Add Product';
+      document.getElementById('product-form').reset();
+      toggleModal(true);
+    });
+
+    // Edit product
+    function editProduct(backendId) {
+      editingProduct = allProducts.find(p => p.__backendId === backendId);
+      if (!editingProduct) return;
+
+      document.getElementById('modal-title').textContent = 'Edit Product';
+      document.getElementById('submit-btn-text').textContent = 'Update Product';
+      
+      document.getElementById('product-name').value = editingProduct.name;
+      document.getElementById('product-price').value = editingProduct.price;
+      document.getElementById('product-emoji').value = editingProduct.emoji;
+      document.getElementById('product-category').value = editingProduct.category;
+      document.getElementById('product-tag').value = editingProduct.tag || '';
+      document.getElementById('product-tag-color').value = editingProduct.tagColor || 'green';
+      document.getElementById('product-stock').value = editingProduct.stock;
+
+      toggleModal(true);
+    }
+
+    // Delete product
+    async function deleteProduct(backendId) {
+      const product = allProducts.find(p => p.__backendId === backendId);
+      if (!product) return;
+
+      const confirmDiv = document.createElement('div');
+      confirmDiv.className = 'fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 z-[60] rounded-xl shadow-2xl p-6';
+      confirmDiv.style.backgroundColor = config.surface_color || defaultConfig.surface_color;
+      
+      confirmDiv.innerHTML = `
+        <h4 class="text-xl font-bold mb-4">Delete Product?</h4>
+        <p class="mb-6 opacity-80">Are you sure you want to delete "${product.name}"? This action cannot be undone.</p>
+        <div class="flex gap-3">
+          <button id="confirm-delete" class="flex-1 px-4 py-2 rounded-lg font-medium" style="background-color: #ef4444; color: white;">Delete</button>
+          <button id="cancel-delete" class="flex-1 px-4 py-2 rounded-lg font-medium" style="background-color: ${config.background_color || defaultConfig.background_color};">Cancel</button>
+        </div>
+      `;
+
+      const overlay = document.createElement('div');
+      overlay.className = 'fixed inset-0 bg-black/50 z-[59]';
+      
+      document.body.appendChild(overlay);
+      document.body.appendChild(confirmDiv);
+
+      document.getElementById('confirm-delete').addEventListener('click', async () => {
+        const result = await window.dataSdk.delete(product);
+        if (result.isOk) {
+          showToast('Product deleted successfully');
+        } else {
+          showToast('Error deleting product');
+        }
+        document.body.removeChild(overlay);
+        document.body.removeChild(confirmDiv);
+      });
+
+      document.getElementById('cancel-delete').addEventListener('click', () => {
+        document.body.removeChild(overlay);
+        document.body.removeChild(confirmDiv);
+      });
+    }
+
+    // Submit product form
+    document.getElementById('product-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById('submit-product-btn');
+      const submitText = document.getElementById('submit-btn-text');
+      const spinner = document.getElementById('submit-spinner');
+
+      submitBtn.disabled = true;
+      submitText.textContent = editingProduct ? 'Updating...' : 'Adding...';
+      spinner.classList.remove('hidden');
+
+      const productData = {
+        name: document.getElementById('product-name').value,
+        price: parseFloat(document.getElementById('product-price').value),
+        emoji: document.getElementById('product-emoji').value,
+        category: document.getElementById('product-category').value,
+        tag: document.getElementById('product-tag').value || null,
+        tagColor: document.getElementById('product-tag-color').value,
+        stock: parseInt(document.getElementById('product-stock').value),
+        sold: 0
+      };
+
+      if (editingProduct) {
+        const updatedProduct = { ...editingProduct, ...productData };
+        const result = await window.dataSdk.update(updatedProduct);
+        if (result.isOk) {
+          showToast('Product updated successfully!');
+          toggleModal(false);
+        } else {
+          showToast('Error updating product');
+        }
+      } else {
+        if (allProducts.length >= 999) {
+          showToast('Maximum limit of 999 products reached');
+          submitBtn.disabled = false;
+          submitText.textContent = 'Add Product';
+          spinner.classList.add('hidden');
+          return;
+        }
+
+        productData.id = `product-${Date.now()}`;
+        productData.createdAt = new Date().toISOString();
+
+        const result = await window.dataSdk.create(productData);
+        if (result.isOk) {
+          showToast('Product added successfully!');
+          toggleModal(false);
+          document.getElementById('product-form').reset();
+        } else {
+          showToast('Error adding product');
+        }
+      }
+
+      submitBtn.disabled = false;
+      submitText.textContent = editingProduct ? 'Update Product' : 'Add Product';
+      spinner.classList.add('hidden');
+    });
+
+    // Close modal
+    document.getElementById('close-modal').addEventListener('click', () => toggleModal(false));
+
+
+
+
+
+    
+    document.getElementById('cancel-modal').addEventListener('click', () => toggleModal(false));
+    document.getElementById('product-modal-overlay').addEventListener('click', () => toggleModal(false));
+
+    // Sidebar navigation
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+      link.addEventListener('click', () => switchView(link.dataset.view));
+    });
+
+    // Refresh button
+    document.getElementById('refresh-btn').addEventListener('click', () => {
+      updateDashboardStats();
+      renderProductsList();
+      updateActivityList();
+      showToast('Data refreshed!');
+    });
+
+    // Initialize Element SDK
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      applyStyles();
+      updateDashboardStats();
+      renderProductsList();
+      updateActivityList();
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.background_color || defaultConfig.background_color,
+            set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+          },
+          {
+            get: () => cfg.surface_color || defaultConfig.surface_color,
+            set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+          },
+          {
+            get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+            set: (v) => { cfg.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+          },
+          {
+            get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (v) => { cfg.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => cfg.font_family || defaultConfig.font_family,
+          set: (v) => { cfg.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => cfg.font_size || defaultConfig.font_size,
+          set: (v) => { cfg.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['dashboard_title', cfg.dashboard_title || defaultConfig.dashboard_title],
+        ['store_name', cfg.store_name || defaultConfig.store_name]
+      ]);
+    }
+
+    // Initialize
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    initDataSdk();
+    applyStyles();
+    updateDashboardStats();
+    renderProductsList();
+    updateActivityList();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bbdec76a5ef1ec0',t:'MTc2ODA2NjQ1NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>

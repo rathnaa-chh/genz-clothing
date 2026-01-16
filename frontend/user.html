@@ -1,0 +1,964 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DRIP HAUS - Gen-Z Fashion</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&amp;family=Syne:wght@400;700;800&amp;display=swap" rel="stylesheet">
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    .font-display { font-family: 'Syne', sans-serif; }
+    .font-body { font-family: 'Space Grotesk', sans-serif; }
+    
+    @keyframes float {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 20px rgba(255, 107, 53, 0.4); }
+      50% { box-shadow: 0 0 40px rgba(255, 107, 53, 0.8); }
+    }
+    
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    
+    .animate-float { animation: float 6s ease-in-out infinite; }
+    .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
+    .animate-slide-in { animation: slide-in 0.6s ease-out forwards; }
+    .animate-marquee { animation: marquee 20s linear infinite; }
+    
+    .product-card:hover .product-image {
+      transform: scale(1.1) rotate(-2deg);
+    }
+    
+    .product-card:hover .quick-add {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      transition: width 0.3s ease;
+    }
+    
+    .nav-link:hover::after {
+      width: 100%;
+    }
+    
+    .blob {
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    }
+    
+    .cart-badge {
+      animation: pulse-glow 2s ease-in-out infinite;
+    }
+    
+    .category-pill:hover {
+      transform: translateY(-4px) scale(1.05);
+    }
+    
+    .toast {
+      animation: slide-in 0.3s ease-out forwards;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full font-body">
+  <div id="app" class="min-h-full w-full overflow-auto"><!-- Toast Notification -->
+   <div id="toast" class="fixed top-4 right-4 z-50 hidden">
+    <div class="px-6 py-3 rounded-full font-medium text-white shadow-lg toast flex items-center gap-2">
+     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+     </svg><span id="toast-message">Added to cart!</span>
+    </div>
+   </div><!-- Navigation -->
+   <nav id="navbar" class="fixed top-0 left-0 right-0 z-40 backdrop-blur-md border-b transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+     <div class="flex items-center justify-between h-16"><!-- Logo -->
+      <div class="flex items-center gap-2">
+       <div class="w-10 h-10 blob flex items-center justify-center"><span class="text-xl">🔥</span>
+       </div><span id="brand-name" class="font-display font-extrabold text-xl tracking-tight">DRIP HAUS</span>
+      </div><!-- Nav Links -->
+      <div class="hidden md:flex items-center gap-8"><a href="#new" class="nav-link relative font-medium transition-colors">New Drops</a> <a href="#trending" class="nav-link relative font-medium transition-colors">Trending</a> <a href="#sale" class="nav-link relative font-medium transition-colors">Sale 🏷️</a>
+      </div><!-- User Account & Cart -->
+      <div class="flex items-center gap-3"><button id="account-btn" class="hidden px-4 py-2 rounded-full font-medium transition-all duration-300 hover:scale-105 flex items-center gap-2"> <span class="text-lg">👤</span> <span id="user-name" class="hidden sm:inline"></span> </button> <button id="login-btn" class="px-4 py-2 rounded-full font-medium transition-all duration-300 hover:scale-105"> Login </button> <button id="cart-btn" class="relative p-2 rounded-full transition-all duration-300 hover:scale-110">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+        </svg><span id="cart-count" class="absolute -top-1 -right-1 w-5 h-5 rounded-full text-xs font-bold flex items-center justify-center cart-badge">0</span> </button>
+      </div>
+     </div>
+    </div>
+   </nav><!-- Hero Section -->
+   <section id="hero" class="relative min-h-screen flex items-center overflow-hidden pt-16"><!-- Animated Background Elements -->
+    <div class="absolute inset-0 overflow-hidden pointer-events-none">
+     <div class="absolute top-20 left-10 w-32 h-32 rounded-full blur-3xl animate-float opacity-60"></div>
+     <div class="absolute bottom-20 right-10 w-48 h-48 rounded-full blur-3xl animate-float opacity-40" style="animation-delay: -3s;"></div>
+     <div class="absolute top-1/2 left-1/2 w-64 h-64 rounded-full blur-3xl opacity-30" style="animation-delay: -1.5s;"></div>
+    </div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+     <div class="grid lg:grid-cols-2 gap-12 items-center"><!-- Hero Text -->
+      <div class="space-y-8">
+       <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium"><span class="animate-pulse">✨</span> <span>New Collection Just Dropped</span>
+       </div>
+       <h1 id="hero-title" class="font-display text-5xl sm:text-6xl lg:text-7xl font-extrabold leading-tight">DRESS YOUR<br><span class="relative inline-block"> VIBE 
+         <svg class="absolute -bottom-2 left-0 w-full" viewbox="0 0 200 12" fill="none"><path d="M2 10C50 2 150 2 198 10" stroke="currentColor" stroke-width="4" stroke-linecap="round" class="text-current opacity-60" />
+         </svg></span></h1>
+       <p id="hero-subtitle" class="text-lg sm:text-xl max-w-md opacity-80">Sustainable fits that hit different. Express yourself, save the planet. No cap. 💯</p>
+       <div class="flex flex-wrap gap-4"><button id="cta-button" class="group px-8 py-4 rounded-full font-bold text-lg transition-all duration-300 hover:scale-105 animate-pulse-glow flex items-center gap-2"> <span>Shop Now</span>
+         <svg class="w-5 h-5 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+         </svg></button> <button class="px-8 py-4 rounded-full font-bold text-lg border-2 transition-all duration-300 hover:scale-105"> View Lookbook </button>
+       </div><!-- Stats -->
+       <div class="flex gap-8 pt-8">
+        <div>
+         <div class="font-display text-3xl font-bold">
+          50K+
+         </div>
+         <div class="text-sm opacity-60">
+          Happy Customers
+         </div>
+        </div>
+        <div>
+         <div class="font-display text-3xl font-bold">
+          100%
+         </div>
+         <div class="text-sm opacity-60">
+          Sustainable
+         </div>
+        </div>
+        <div>
+         <div class="font-display text-3xl font-bold">
+          24/7
+         </div>
+         <div class="text-sm opacity-60">
+          Support
+         </div>
+        </div>
+       </div>
+      </div><!-- Hero Visual -->
+      <div class="relative">
+       <div class="relative z-10 rounded-3xl overflow-hidden shadow-2xl transform rotate-3 hover:rotate-0 transition-transform duration-500">
+        <div class="aspect-[3/4] flex items-center justify-center p-8">
+         <div class="text-center space-y-4">
+          <div class="text-8xl animate-float">
+           👕
+          </div>
+          <div class="font-display text-2xl font-bold">
+           OVERSIZED TEE
+          </div>
+          <div class="text-lg opacity-80">
+           $49.99
+          </div>
+         </div>
+        </div>
+       </div><!-- Floating Elements -->
+       <div class="absolute -top-4 -right-4 px-4 py-2 rounded-full font-bold shadow-lg animate-float" style="animation-delay: -2s;">
+        🔥 HOT
+       </div>
+       <div class="absolute -bottom-4 -left-4 px-4 py-2 rounded-full font-bold shadow-lg animate-float" style="animation-delay: -4s;">
+        -30% OFF
+       </div>
+      </div>
+     </div>
+    </div>
+   </section><!-- Marquee -->
+   <div class="py-4 overflow-hidden border-y">
+    <div class="animate-marquee whitespace-nowrap flex items-center">
+    <span class="mx-8 font-display font-bold text-xl">FREE SHIPPING OVER $50 🚚</span> 
+    <span class="mx-8 font-display font-bold text-xl">•</span> 
+    <span class="mx-8 font-display font-bold text-xl">NEW DROPS EVERY FRIDAY ✨</span> 
+    <span class="mx-8 font-display font-bold text-xl">•</span> 
+    <span class="mx-8 font-display font-bold text-xl">SUSTAINABLE FASHION 🌱</span> 
+    <span class="mx-8 font-display font-bold text-xl">•</span> 
+    <span class="mx-8 font-display font-bold text-xl">FREE SHIPPING OVER $50 🚚</span> 
+    <span class="mx-8 font-display font-bold text-xl">•</span> 
+    <span class="mx-8 font-display font-bold text-xl">NEW DROPS EVERY FRIDAY ✨</span> 
+    <span class="mx-8 font-display font-bold text-xl">•</span> 
+    <span class="mx-8 font-display font-bold text-xl">SUSTAINABLE FASHION 🌱</span> 
+    <span class="mx-8 font-display font-bold text-xl">•</span> 
+    <span class="mx-8 font-display font-bold text-xl">FREE SHIPPING OVER $50 🚚</span> 
+    </div>
+   </div><!-- Categories -->
+   <section class="py-16 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex flex-wrap gap-4 justify-center"><button class="category-pill px-6 py-3 rounded-full font-medium transition-all duration-300 border-2" data-category="all"> All Items ✨ </button> <button class="category-pill px-6 py-3 rounded-full font-medium transition-all duration-300 border-2" data-category="tops"> Tops 👕 </button> <button class="category-pill px-6 py-3 rounded-full font-medium transition-all duration-300 border-2" data-category="bottoms"> Bottoms 👖 </button> <button class="category-pill px-6 py-3 rounded-full font-medium transition-all duration-300 border-2" data-category="outerwear"> Outerwear 🧥 </button> <button class="category-pill px-6 py-3 rounded-full font-medium transition-all duration-300 border-2" data-category="accessories"> Accessories 🧢 </button>
+     </div>
+    </div>
+   </section><!-- Products Grid -->
+   <section id="products" class="py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+     <div class="flex items-center justify-between mb-12">
+      <h2 class="font-display text-3xl sm:text-4xl font-bold">Trending Now 🔥</h2>
+      <div class="flex items-center gap-2 text-sm"><span class="opacity-60">Sort by:</span> <select id="sort-select" class="rounded-lg px-3 py-2 font-medium border-0 focus:ring-2 cursor-pointer"> <option value="popular">Most Popular</option> <option value="newest">Newest</option> <option value="price-low">Price: Low to High</option> <option value="price-high">Price: High to Low</option> </select>
+      </div>
+     </div>
+     <div id="products-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"><!-- Products will be inserted here by JavaScript -->
+     </div>
+    </div>
+   </section><!-- Newsletter -->
+   <section class="py-20 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto text-center">
+     <div class="rounded-3xl p-12 relative overflow-hidden">
+      <div class="absolute inset-0 opacity-10">
+       <div class="absolute top-0 left-0 w-32 h-32 rounded-full blur-2xl"></div>
+       <div class="absolute bottom-0 right-0 w-48 h-48 rounded-full blur-2xl"></div>
+      </div>
+      <div class="relative z-10 space-y-6"><span class="text-4xl">💌</span>
+       <h3 class="font-display text-3xl sm:text-4xl font-bold">Join the Drip Squad</h3>
+       <p class="opacity-80 max-w-md mx-auto">Get early access to drops, exclusive discounts, and style inspo delivered to your inbox. No spam, we promise! 🤞</p>
+       <form id="newsletter-form" class="flex flex-col sm:flex-row gap-4 max-w-md mx-auto"><label for="newsletter-email" class="sr-only">Email address</label> <input type="email" id="newsletter-email" placeholder="your@email.com" class="flex-1 px-6 py-4 rounded-full font-medium focus:outline-none focus:ring-2" required> <button type="submit" class="px-8 py-4 rounded-full font-bold transition-all duration-300 hover:scale-105"> Subscribe ✨ </button>
+       </form>
+      </div>
+     </div>
+    </div>
+   </section><!-- Footer -->
+   <footer class="py-12 px-4 sm:px-6 lg:px-8 border-t">
+    <div class="max-w-7xl mx-auto">
+     <div class="grid md:grid-cols-4 gap-8">
+      <div class="space-y-4">
+       <div class="flex items-center gap-2"><span class="text-2xl">🔥</span> <span id="footer-brand" class="font-display font-extrabold text-xl">DRIP HAUS</span>
+       </div>
+       <p class="text-sm opacity-60">Sustainable fashion for the culture. Made with love and recycled materials. 🌱</p>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4">Shop</h4>
+       <ul class="space-y-2 text-sm opacity-60">
+        <li><a href="#" class="hover:opacity-100 transition-opacity">New Arrivals</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity">Best Sellers</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity">Sale</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity">Gift Cards</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4">Help</h4>
+       <ul class="space-y-2 text-sm opacity-60">
+        <li><a href="#" class="hover:opacity-100 transition-opacity">FAQ</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity">Shipping</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity">Returns</a></li>
+        <li><a href="#" class="hover:opacity-100 transition-opacity">Size Guide</a></li>
+       </ul>
+      </div>
+      <div>
+       <h4 class="font-bold mb-4">Connect</h4>
+       <div class="flex gap-4"><a href="#" class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110">📸</a> <a href="#" class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110">🐦</a> <a href="#" class="w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-110">📱</a>
+       </div>
+      </div>
+     </div>
+     <div class="mt-12 pt-8 border-t text-center text-sm opacity-60">
+      <p>© 2024 DRIP HAUS. All rights reserved. Made with 💚 for the planet.</p>
+     </div>
+    </div>
+   </footer><!-- Login/Signup Modal -->
+   <div id="auth-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300"></div>
+   <div id="auth-modal" class="fixed top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-full max-w-md z-50 rounded-3xl shadow-2xl p-8 opacity-0 scale-95 transition-all duration-300 pointer-events-none"><button id="close-auth" class="absolute top-4 right-4 p-2 rounded-full transition-colors">
+     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+     </svg></button> <!-- Login Form -->
+    <div id="login-form-container">
+     <h2 class="font-display text-3xl font-bold mb-2">Welcome Back! 👋</h2>
+     <p class="opacity-60 mb-6">Log in to access your account</p>
+     <form id="login-form" class="space-y-4">
+      <div><label for="login-email" class="block text-sm font-medium mb-2">Email</label> <input type="email" id="login-email" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2" placeholder="your@email.com" required>
+      </div>
+      <div><label for="login-password" class="block text-sm font-medium mb-2">Password</label> <input type="password" id="login-password" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2" placeholder="••••••••" required>
+      </div><button type="submit" class="w-full py-3 rounded-xl font-bold transition-all duration-300 hover:scale-105"> Log In ✨ </button>
+     </form>
+     <p class="text-center mt-6 text-sm opacity-60">Don't have an account? <button id="show-signup" class="font-bold hover:underline">Sign up</button></p>
+    </div><!-- Signup Form -->
+    <div id="signup-form-container" class="hidden">
+     <h2 class="font-display text-3xl font-bold mb-2">Join the Squad! 🎉</h2>
+     <p class="opacity-60 mb-6">Create your account to get started</p>
+     <form id="signup-form" class="space-y-4">
+      <div><label for="signup-name" class="block text-sm font-medium mb-2">Name</label> <input type="text" id="signup-name" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2" placeholder="Your name" required>
+      </div>
+      <div><label for="signup-email" class="block text-sm font-medium mb-2">Email</label> <input type="email" id="signup-email" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2" placeholder="your@email.com" required>
+      </div>
+      <div><label for="signup-password" class="block text-sm font-medium mb-2">Password</label> <input type="password" id="signup-password" class="w-full px-4 py-3 rounded-xl focus:outline-none focus:ring-2" placeholder="••••••••" required>
+      </div><button type="submit" class="w-full py-3 rounded-xl font-bold transition-all duration-300 hover:scale-105"> Create Account ✨ </button>
+     </form>
+     <p class="text-center mt-6 text-sm opacity-60">Already have an account? <button id="show-login" class="font-bold hover:underline">Log in</button></p>
+    </div>
+   </div><!-- Account Menu Dropdown -->
+   <div id="account-menu" class="fixed top-20 right-4 w-64 rounded-2xl shadow-2xl p-4 z-50 hidden opacity-0 scale-95 transition-all duration-300 pointer-events-none">
+    <div class="space-y-2">
+     <div class="px-4 py-3 rounded-xl">
+      <p class="text-sm opacity-60">Logged in as</p>
+      <p id="account-email" class="font-medium truncate"></p>
+     </div><button class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors hover:opacity-80"> 👤 My Profile </button> <button class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors hover:opacity-80"> 📦 My Orders </button> <button class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors hover:opacity-80"> ❤️ Wishlist </button>
+     <hr class="opacity-20"><button id="logout-btn" class="w-full px-4 py-3 rounded-xl text-left font-medium transition-colors hover:opacity-80"> 🚪 Logout </button>
+    </div>
+   </div><!-- Cart Sidebar -->
+   <div id="cart-overlay" class="fixed inset-0 bg-black/50 z-50 hidden opacity-0 transition-opacity duration-300"></div>
+   <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full max-w-md z-50 transform translate-x-full transition-transform duration-300 shadow-2xl">
+    <div class="h-full flex flex-col">
+     <div class="flex items-center justify-between p-6 border-b">
+      <h3 class="font-display text-xl font-bold">Your Cart 🛒</h3><button id="close-cart" class="p-2 rounded-full transition-colors">
+       <svg class="w-6 h-6" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+       </svg></button>
+     </div>
+     <div id="cart-items" class="flex-1 overflow-auto p-6 space-y-4"><!-- Cart items will be inserted here -->
+     </div>
+     <div class="p-6 border-t space-y-4">
+      <div class="flex justify-between font-bold text-lg"><span>Total</span> <span id="cart-total">$0.00</span>
+      </div><button id="checkout-btn" class="w-full py-4 rounded-full font-bold transition-all duration-300 hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"> Checkout → </button>
+      <p class="text-center text-sm opacity-60">Free shipping on orders over $50 🚚</p>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    // Default configuration
+    const defaultConfig = {
+      brand_name: 'DRIP HAUS',
+      hero_title: 'DRESS YOUR VIBE',
+      hero_subtitle: 'Sustainable fits that hit different. Express yourself, save the planet. No cap. 💯',
+      cta_text: 'Shop Now',
+      background_color: '#0a0a0a',
+      surface_color: '#1a1a1a',
+      text_color: '#ffffff',
+      primary_action_color: '#ff6b35',
+      secondary_action_color: '#a855f7',
+      font_family: 'Syne',
+      font_size: 16
+    };
+
+    // Products data
+    const products = [
+      { id: 1, name: 'Oversized Graphic Tee', price: 49.99, emoji: '👕', category: 'tops', tag: 'NEW', tagColor: 'green' },
+      { id: 2, name: 'Cargo Joggers', price: 79.99, emoji: '👖', category: 'bottoms', tag: 'HOT', tagColor: 'red' },
+      { id: 3, name: 'Cropped Hoodie', price: 89.99, emoji: '🧥', category: 'outerwear', tag: '-20%', tagColor: 'purple' },
+      { id: 4, name: 'Bucket Hat', price: 34.99, emoji: '🧢', category: 'accessories', tag: null },
+      { id: 5, name: 'Y2K Baby Tee', price: 39.99, emoji: '👚', category: 'tops', tag: 'VIRAL', tagColor: 'pink' },
+      { id: 6, name: 'Wide Leg Jeans', price: 99.99, emoji: '👖', category: 'bottoms', tag: null },
+      { id: 7, name: 'Puffer Jacket', price: 149.99, emoji: '🧥', category: 'outerwear', tag: 'SOLD OUT', tagColor: 'gray' },
+      { id: 8, name: 'Chain Necklace', price: 29.99, emoji: '📿', category: 'accessories', tag: '2 FOR 1', tagColor: 'blue' }
+    ];
+
+    let cart = [];
+    let currentCategory = 'all';
+    let config = { ...defaultConfig };
+    let currentUser = null;
+
+    // Apply colors and styles
+    function applyStyles() {
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const text = config.text_color || defaultConfig.text_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+      const fontFamily = config.font_family || defaultConfig.font_family;
+      const fontSize = config.font_size || defaultConfig.font_size;
+
+      // Background
+      document.body.style.backgroundColor = bg;
+      document.body.style.color = text;
+      
+      // Font
+      document.body.style.fontFamily = `${fontFamily}, 'Space Grotesk', sans-serif`;
+      document.body.style.fontSize = `${fontSize}px`;
+      
+      // Display font elements
+      document.querySelectorAll('.font-display').forEach(el => {
+        el.style.fontFamily = `${fontFamily}, 'Syne', sans-serif`;
+      });
+
+      // Navbar
+      const navbar = document.getElementById('navbar');
+      navbar.style.backgroundColor = `${bg}cc`;
+      navbar.style.borderColor = `${text}20`;
+
+      // Nav links
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.style.color = text;
+        link.querySelector('::after')?.style?.backgroundColor = primary;
+      });
+      document.querySelectorAll('.nav-link').forEach(link => {
+        const style = document.createElement('style');
+        style.textContent = `.nav-link:hover::after { background-color: ${primary} !important; }`;
+        if (!document.querySelector('[data-nav-style]')) {
+          style.setAttribute('data-nav-style', 'true');
+          document.head.appendChild(style);
+        }
+      });
+
+      // Cart badge
+      const cartBadge = document.getElementById('cart-count');
+      cartBadge.style.backgroundColor = primary;
+      cartBadge.style.color = bg;
+
+      // Hero blobs
+      const blobs = document.querySelectorAll('#hero .rounded-full.blur-3xl');
+      blobs.forEach((blob, i) => {
+        blob.style.backgroundColor = i % 2 === 0 ? primary : secondary;
+      });
+
+      // Logo blob
+      const logoBlog = document.querySelector('.blob');
+      logoBlog.style.backgroundColor = primary;
+
+      // Badges
+      const newBadge = document.querySelector('#hero .inline-flex');
+      if (newBadge) {
+        newBadge.style.backgroundColor = `${primary}30`;
+        newBadge.style.color = primary;
+      }
+
+      // Hero underline
+      const underlineSvg = document.querySelector('#hero h1 svg path');
+      if (underlineSvg) underlineSvg.style.stroke = primary;
+
+      // CTA buttons
+      const ctaBtn = document.getElementById('cta-button');
+      ctaBtn.style.backgroundColor = primary;
+      ctaBtn.style.color = bg;
+
+      const outlineBtn = document.querySelector('#hero button.border-2');
+      if (outlineBtn) {
+        outlineBtn.style.borderColor = text;
+        outlineBtn.style.color = text;
+      }
+
+      // Auth buttons
+      const loginBtn = document.getElementById('login-btn');
+      loginBtn.style.backgroundColor = surface;
+      loginBtn.style.color = text;
+
+      const accountBtn = document.getElementById('account-btn');
+      accountBtn.style.backgroundColor = surface;
+      accountBtn.style.color = text;
+
+      // Auth modal
+      const authModal = document.getElementById('auth-modal');
+      authModal.style.backgroundColor = bg;
+
+      const authInputs = document.querySelectorAll('#auth-modal input');
+      authInputs.forEach(input => {
+        input.style.backgroundColor = surface;
+        input.style.color = text;
+        input.style.borderColor = `${text}20`;
+      });
+
+      const authSubmitBtns = document.querySelectorAll('#auth-modal button[type="submit"]');
+      authSubmitBtns.forEach(btn => {
+        btn.style.backgroundColor = primary;
+        btn.style.color = bg;
+      });
+
+      const authToggleBtns = document.querySelectorAll('#show-signup, #show-login');
+      authToggleBtns.forEach(btn => {
+        btn.style.color = primary;
+      });
+
+      // Account menu
+      const accountMenu = document.getElementById('account-menu');
+      accountMenu.style.backgroundColor = bg;
+      accountMenu.style.borderColor = `${text}20`;
+
+      const accountMenuBtns = document.querySelectorAll('#account-menu button');
+      accountMenuBtns.forEach(btn => {
+        btn.style.color = text;
+      });
+
+      const accountInfoBox = document.querySelector('#account-menu .rounded-xl:first-child');
+      if (accountInfoBox) accountInfoBox.style.backgroundColor = surface;
+
+      // Hero card
+      const heroCard = document.querySelector('#hero .rounded-3xl.overflow-hidden');
+      if (heroCard) heroCard.style.backgroundColor = surface;
+
+      // Floating tags
+      document.querySelectorAll('#hero .animate-float.px-4').forEach((tag, i) => {
+        tag.style.backgroundColor = i === 0 ? primary : secondary;
+        tag.style.color = bg;
+      });
+
+      // Marquee
+      const marquee = document.querySelector('.animate-marquee')?.parentElement;
+      if (marquee) {
+        marquee.style.backgroundColor = surface;
+        marquee.style.borderColor = `${text}20`;
+      }
+
+      // Category pills
+      document.querySelectorAll('.category-pill').forEach(pill => {
+        const isActive = pill.dataset.category === currentCategory;
+        pill.style.backgroundColor = isActive ? primary : 'transparent';
+        pill.style.borderColor = isActive ? primary : `${text}30`;
+        pill.style.color = isActive ? bg : text;
+      });
+
+      // Sort select
+      const sortSelect = document.getElementById('sort-select');
+      sortSelect.style.backgroundColor = surface;
+      sortSelect.style.color = text;
+
+      // Product cards
+      document.querySelectorAll('.product-card').forEach(card => {
+        card.style.backgroundColor = surface;
+        const quickAdd = card.querySelector('.quick-add');
+        if (quickAdd) {
+          quickAdd.style.backgroundColor = primary;
+          quickAdd.style.color = bg;
+        }
+      });
+
+      // Newsletter
+      const newsletter = document.querySelector('section:has(#newsletter-form) .rounded-3xl');
+      if (newsletter) newsletter.style.backgroundColor = surface;
+
+      const emailInput = document.getElementById('newsletter-email');
+      emailInput.style.backgroundColor = bg;
+      emailInput.style.color = text;
+
+      const subscribeBtn = document.querySelector('#newsletter-form button');
+      subscribeBtn.style.backgroundColor = primary;
+      subscribeBtn.style.color = bg;
+
+      // Footer
+      const footer = document.querySelector('footer');
+      footer.style.borderColor = `${text}20`;
+
+      const socialLinks = document.querySelectorAll('footer .flex.gap-4 a');
+      socialLinks.forEach(link => {
+        link.style.backgroundColor = surface;
+      });
+
+      // Cart sidebar
+      const cartSidebar = document.getElementById('cart-sidebar');
+      cartSidebar.style.backgroundColor = bg;
+
+      const checkoutBtn = document.getElementById('checkout-btn');
+      checkoutBtn.style.backgroundColor = primary;
+      checkoutBtn.style.color = bg;
+
+      // Toast
+      const toast = document.querySelector('#toast > div');
+      if (toast) toast.style.backgroundColor = primary;
+
+      // Update text content
+      document.getElementById('brand-name').textContent = config.brand_name || defaultConfig.brand_name;
+      document.getElementById('footer-brand').textContent = config.brand_name || defaultConfig.brand_name;
+      
+      const heroTitle = config.hero_title || defaultConfig.hero_title;
+      const titleParts = heroTitle.split(' ');
+      const lastWord = titleParts.pop();
+      document.getElementById('hero-title').innerHTML = `${titleParts.join(' ')}<br><span class="relative inline-block">${lastWord}<svg class="absolute -bottom-2 left-0 w-full" viewBox="0 0 200 12" fill="none"><path d="M2 10C50 2 150 2 198 10" stroke="${primary}" stroke-width="4" stroke-linecap="round" class="opacity-60"/></svg></span>`;
+      
+      document.getElementById('hero-subtitle').textContent = config.hero_subtitle || defaultConfig.hero_subtitle;
+      document.querySelector('#cta-button span').textContent = config.cta_text || defaultConfig.cta_text;
+    }
+
+    // Render products
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const filtered = currentCategory === 'all' 
+        ? products 
+        : products.filter(p => p.category === currentCategory);
+      
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      
+      grid.innerHTML = filtered.map((product, index) => `
+        <div class="product-card rounded-2xl overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-2 cursor-pointer" style="background-color: ${surface}; animation: slide-in 0.6s ease-out ${index * 0.1}s forwards; opacity: 0;" onclick="viewProduct(${product.id})">
+          <div class="relative aspect-square flex items-center justify-center overflow-hidden">
+            <span class="product-image text-6xl transition-transform duration-500">${product.emoji}</span>
+            ${product.tag ? `<span class="absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold" style="background-color: ${getTagColor(product.tagColor)}; color: ${bg};">${product.tag}</span>` : ''}
+            <button onclick="event.stopPropagation(); addToCart(${product.id})" class="quick-add absolute bottom-4 left-4 right-4 py-3 rounded-full font-bold opacity-0 transform translate-y-4 transition-all duration-300" style="background-color: ${primary}; color: ${bg};">
+              Add to Cart +
+            </button>
+          </div>
+          <div class="p-4 space-y-2">
+            <h3 class="font-medium truncate">${product.name}</h3>
+            <div class="flex items-center justify-between">
+              <span class="font-bold" style="color: ${primary};">$${product.price.toFixed(2)}</span>
+              <div class="flex gap-1">
+                ${['XS', 'S', 'M', 'L'].map(size => `<span class="w-6 h-6 rounded text-xs flex items-center justify-center opacity-60" style="background-color: ${bg};">${size}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // View product and go to cart
+    function viewProduct(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product || product.tag === 'SOLD OUT') {
+        showToast('This item is sold out 😢');
+        return;
+      }
+      addToCart(productId);
+      setTimeout(() => toggleCart(true), 500);
+    }
+
+    function getTagColor(color) {
+      const colors = {
+        green: '#22c55e',
+        red: '#ef4444',
+        purple: '#a855f7',
+        pink: '#ec4899',
+        gray: '#6b7280',
+        blue: '#3b82f6'
+      };
+      return colors[color] || config.primary_action_color || defaultConfig.primary_action_color;
+    }
+
+    // Cart functions
+    function addToCart(productId) {
+      const product = products.find(p => p.id === productId);
+      if (!product || product.tag === 'SOLD OUT') return;
+      
+      const existingItem = cart.find(item => item.id === productId);
+      if (existingItem) {
+        existingItem.quantity++;
+      } else {
+        cart.push({ ...product, quantity: 1 });
+      }
+      
+      updateCartUI();
+      showToast(`${product.name} added to cart!`);
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      updateCartUI();
+    }
+
+    function updateQuantity(productId, change) {
+      const item = cart.find(i => i.id === productId);
+      if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+          removeFromCart(productId);
+        } else {
+          updateCartUI();
+        }
+      }
+    }
+
+    function updateCartUI() {
+      const countEl = document.getElementById('cart-count');
+      const totalEl = document.getElementById('cart-total');
+      const itemsEl = document.getElementById('cart-items');
+      const checkoutBtn = document.getElementById('checkout-btn');
+      
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+      
+      countEl.textContent = totalItems;
+      totalEl.textContent = `$${totalPrice.toFixed(2)}`;
+      checkoutBtn.disabled = cart.length === 0;
+      
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      const text = config.text_color || defaultConfig.text_color;
+      const primary = config.primary_action_color || defaultConfig.primary_action_color;
+      
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `
+          <div class="text-center py-12 opacity-60">
+            <span class="text-4xl block mb-4">🛒</span>
+            <p>Your cart is empty</p>
+            <p class="text-sm mt-2">Time to add some drip!</p>
+          </div>
+        `;
+      } else {
+        itemsEl.innerHTML = cart.map(item => `
+          <div class="flex gap-4 p-4 rounded-xl" style="background-color: ${surface};">
+            <div class="w-16 h-16 rounded-lg flex items-center justify-center text-3xl" style="background-color: ${bg};">
+              ${item.emoji}
+            </div>
+            <div class="flex-1">
+              <h4 class="font-medium">${item.name}</h4>
+              <p style="color: ${primary};">$${item.price.toFixed(2)}</p>
+              <div class="flex items-center gap-2 mt-2">
+                <button onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 rounded-full text-sm font-bold" style="background-color: ${bg};">-</button>
+                <span class="w-8 text-center">${item.quantity}</span>
+                <button onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 rounded-full text-sm font-bold" style="background-color: ${bg};">+</button>
+              </div>
+            </div>
+            <button onclick="removeFromCart(${item.id})" class="self-start opacity-60 hover:opacity-100 transition-opacity">✕</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleCart(show) {
+      const overlay = document.getElementById('cart-overlay');
+      const sidebar = document.getElementById('cart-sidebar');
+      
+      if (show) {
+        overlay.classList.remove('hidden');
+        setTimeout(() => {
+          overlay.classList.remove('opacity-0');
+          sidebar.classList.remove('translate-x-full');
+        }, 10);
+      } else {
+        overlay.classList.add('opacity-0');
+        sidebar.classList.add('translate-x-full');
+        setTimeout(() => overlay.classList.add('hidden'), 300);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastMessage = document.getElementById('toast-message');
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // Event listeners
+    document.getElementById('cart-btn').addEventListener('click', () => toggleCart(true));
+    document.getElementById('close-cart').addEventListener('click', () => toggleCart(false));
+    document.getElementById('cart-overlay').addEventListener('click', () => toggleCart(false));
+
+    document.querySelectorAll('.category-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        currentCategory = pill.dataset.category;
+        applyStyles();
+        renderProducts();
+      });
+    });
+
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value;
+      showToast('Welcome to the Drip Squad! 🎉');
+      document.getElementById('newsletter-email').value = '';
+    });
+
+    document.getElementById('checkout-btn').addEventListener('click', () => {
+      if (cart.length > 0) {
+        showToast('Checkout coming soon! 🛍️');
+      }
+    });
+
+    document.getElementById('cta-button').addEventListener('click', () => {
+      document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // Auth modal controls
+    function toggleAuthModal(show) {
+      const overlay = document.getElementById('auth-overlay');
+      const modal = document.getElementById('auth-modal');
+      
+      if (show) {
+        overlay.classList.remove('hidden');
+        modal.classList.remove('pointer-events-none');
+        setTimeout(() => {
+          overlay.classList.remove('opacity-0');
+          modal.classList.remove('opacity-0', 'scale-95');
+        }, 10);
+      } else {
+        overlay.classList.add('opacity-0');
+        modal.classList.add('opacity-0', 'scale-95');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+          modal.classList.add('pointer-events-none');
+        }, 300);
+      }
+    }
+
+    function toggleAccountMenu(show) {
+      const menu = document.getElementById('account-menu');
+      
+      if (show) {
+        menu.classList.remove('hidden', 'pointer-events-none');
+        setTimeout(() => {
+          menu.classList.remove('opacity-0', 'scale-95');
+        }, 10);
+      } else {
+        menu.classList.add('opacity-0', 'scale-95');
+        setTimeout(() => {
+          menu.classList.add('hidden', 'pointer-events-none');
+        }, 300);
+      }
+    }
+
+    function switchAuthForm(showSignup) {
+      const loginForm = document.getElementById('login-form-container');
+      const signupForm = document.getElementById('signup-form-container');
+      
+      if (showSignup) {
+        loginForm.classList.add('hidden');
+        signupForm.classList.remove('hidden');
+      } else {
+        signupForm.classList.add('hidden');
+        loginForm.classList.remove('hidden');
+      }
+    }
+
+    function updateAuthUI() {
+      const loginBtn = document.getElementById('login-btn');
+      const accountBtn = document.getElementById('account-btn');
+      const userName = document.getElementById('user-name');
+      
+      if (currentUser) {
+        loginBtn.classList.add('hidden');
+        accountBtn.classList.remove('hidden');
+        userName.textContent = currentUser.name.split(' ')[0];
+        document.getElementById('account-email').textContent = currentUser.email;
+      } else {
+        accountBtn.classList.add('hidden');
+        loginBtn.classList.remove('hidden');
+      }
+    }
+
+    // Auth event listeners
+    document.getElementById('login-btn').addEventListener('click', () => {
+      switchAuthForm(false);
+      toggleAuthModal(true);
+    });
+
+    document.getElementById('close-auth').addEventListener('click', () => toggleAuthModal(false));
+    document.getElementById('auth-overlay').addEventListener('click', () => toggleAuthModal(false));
+
+    document.getElementById('show-signup').addEventListener('click', () => switchAuthForm(true));
+    document.getElementById('show-login').addEventListener('click', () => switchAuthForm(false));
+
+    document.getElementById('account-btn').addEventListener('click', () => toggleAccountMenu(true));
+    
+    // Close account menu when clicking outside
+    document.addEventListener('click', (e) => {
+      const accountBtn = document.getElementById('account-btn');
+      const accountMenu = document.getElementById('account-menu');
+      if (!accountBtn.contains(e.target) && !accountMenu.contains(e.target)) {
+        toggleAccountMenu(false);
+      }
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      
+      // Simple auth simulation
+      currentUser = {
+        name: email.split('@')[0],
+        email: email
+      };
+      
+      updateAuthUI();
+      toggleAuthModal(false);
+      showToast('Welcome back! 👋');
+      
+      // Reset form
+      document.getElementById('login-form').reset();
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      
+      // Simple auth simulation
+      currentUser = {
+        name: name,
+        email: email
+      };
+      
+      updateAuthUI();
+      toggleAuthModal(false);
+      showToast('Account created! Welcome to the squad! 🎉');
+      
+      // Reset form
+      document.getElementById('signup-form').reset();
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      currentUser = null;
+      updateAuthUI();
+      toggleAccountMenu(false);
+      showToast('Logged out successfully. See you soon! 👋');
+    });
+
+    // Initialize Element SDK
+    async function onConfigChange(newConfig) {
+      config = { ...defaultConfig, ...newConfig };
+      applyStyles();
+      renderProducts();
+      updateCartUI();
+    }
+
+    function mapToCapabilities(cfg) {
+      return {
+        recolorables: [
+          {
+            get: () => cfg.background_color || defaultConfig.background_color,
+            set: (v) => { cfg.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+          },
+          {
+            get: () => cfg.surface_color || defaultConfig.surface_color,
+            set: (v) => { cfg.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+          },
+          {
+            get: () => cfg.text_color || defaultConfig.text_color,
+            set: (v) => { cfg.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+          },
+          {
+            get: () => cfg.primary_action_color || defaultConfig.primary_action_color,
+            set: (v) => { cfg.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); }
+          },
+          {
+            get: () => cfg.secondary_action_color || defaultConfig.secondary_action_color,
+            set: (v) => { cfg.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); }
+          }
+        ],
+        borderables: [],
+        fontEditable: {
+          get: () => cfg.font_family || defaultConfig.font_family,
+          set: (v) => { cfg.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+        },
+        fontSizeable: {
+          get: () => cfg.font_size || defaultConfig.font_size,
+          set: (v) => { cfg.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+        }
+      };
+    }
+
+    function mapToEditPanelValues(cfg) {
+      return new Map([
+        ['brand_name', cfg.brand_name || defaultConfig.brand_name],
+        ['hero_title', cfg.hero_title || defaultConfig.hero_title],
+        ['hero_subtitle', cfg.hero_subtitle || defaultConfig.hero_subtitle],
+        ['cta_text', cfg.cta_text || defaultConfig.cta_text]
+      ]);
+    }
+
+    // Initialize
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities,
+        mapToEditPanelValues
+      });
+    }
+
+    applyStyles();
+    renderProducts();
+    updateCartUI();
+    updateAuthUI();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9bbde5b0c6db08b8',t:'MTc2ODA2NjE3NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
