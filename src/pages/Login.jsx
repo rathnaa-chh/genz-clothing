@@ -1,51 +1,80 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import {useState, useContext} from "react";
+import {useNavigate} from "react-router-dom";
+import {AuthContext} from "../context/AuthContext";
 
-export default function Login() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const navigate = useNavigate();
+export default function Login(){
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
+const navigate = useNavigate();
+const { login } = useContext(AuthContext);
 
-    // TEMP fake login (replace with API later)
-    localStorage.setItem(
-      "user",
-      JSON.stringify({
-        name: email.split("@")[0],
-        email,
-      })
-    );
+const [email,setEmail] = useState("");
+const [password,setPassword] = useState("");
 
-    navigate("/account");
-  };
+const handleLogin = async(e)=>{
 
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-black text-white">
-      <form
-        onSubmit={handleSubmit}
-        className="bg-neutral-900 p-8 rounded-2xl w-full max-w-md"
-      >
-        <h2 className="text-2xl font-bold mb-6">Welcome Back 👋</h2>
+e.preventDefault();
 
-        <input
-          className="w-full p-3 rounded-lg mb-4 bg-black border"
-          placeholder="Email"
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
+const res = await fetch("http://localhost:3000/login",{
 
-        <input
-          type="password"
-          className="w-full p-3 rounded-lg mb-6 bg-black border"
-          placeholder="Password"
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
 
-        <button className="w-full bg-indigo-500 py-3 rounded-lg font-bold">Sign In</button>
-      </form>
-    </div>
-  );
+body:JSON.stringify({email,password})
+
+});
+
+const data = await res.json();
+
+if(data.success){
+
+login({ email, role: data.role });
+
+if(data.role==="admin"){
+navigate("/admin");
+}else{
+navigate("/account");
+}
+
+}else{
+
+alert("Login failed");
+
+}
+
+};
+
+return(
+
+<div className="min-h-screen flex items-center justify-center bg-black text-white">
+
+<form onSubmit={handleLogin} className="bg-zinc-900 p-8 rounded-xl w-96 space-y-4">
+
+<h2 className="text-2xl font-bold text-center">Login</h2>
+
+<input
+type="email"
+placeholder="Email"
+className="w-full p-3 bg-black border border-gray-700 rounded"
+onChange={(e)=>setEmail(e.target.value)}
+/>
+
+<input
+type="password"
+placeholder="Password"
+className="w-full p-3 bg-black border border-gray-700 rounded"
+onChange={(e)=>setPassword(e.target.value)}
+/>
+
+<button className="w-full bg-orange-500 py-3 rounded font-bold">
+Login
+</button>
+
+</form>
+
+</div>
+
+)
+
 }

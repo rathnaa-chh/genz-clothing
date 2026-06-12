@@ -13,6 +13,8 @@ import Footer from "./components/Footer";
 import UserDashboard from "./pages/UserDashboard";
 import AccountDashboard from "./pages/AccountDashboard";
 import ProductDetail from "./pages/ProductDetail";  
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
   const [category, setCategory] = useState("all");
@@ -41,16 +43,29 @@ function App() {
               <ProductsGrid category={category} onAddToCart={addToCart} />
             </>
         }/>
-        <Route path="/login" element={<Login />} />
-        <Route path="/account" element={<UserDashboard />} />
-        <Route path="/account" element={<AccountDashboard />} />
+        <Route path="/login" element={<Login/>}/>
         <Route path="/register" element={<Register />} />
         <Route path="/product/:id" element={<ProductDetail />} />
+        <Route path="/admin" element={
+          <ProtectedRoute requiredRole="admin">
+            <AdminDashboard/>
+          </ProtectedRoute>
+        }/>
+        <Route path="/account" element={
+          <ProtectedRoute>
+            <AccountDashboard />
+          </ProtectedRoute>
+        } />
+        <Route path="/dashboard" element={
+          <ProtectedRoute>
+            <UserDashboard />
+          </ProtectedRoute>
+        } />
         <Route path="/cart" element={<CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>
           setCart(cart.filter((item) => item.id !== id))
-        }/>} />
+        }/>
+        } />
       </Routes>
-      
       <CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>
         setCart(cart.filter((item) => item.id !== id))
       }/>

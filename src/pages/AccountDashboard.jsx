@@ -48,7 +48,6 @@ export default function AccountDashboard() {
             </button>
           ))}
         </div>
-
         {tab === "orders" && <OrdersTab />}
         {tab === "wishlist" && <WishlistTab />}
         {tab === "profile" && <ProfileTab user={user} />}

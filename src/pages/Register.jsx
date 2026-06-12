@@ -1,40 +1,72 @@
-export default function Register() {
-  return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <form className="bg-zinc-900 p-8 rounded-2xl w-full max-w-md space-y-4">
-        <h2 className="font-display text-2xl font-bold text-center">
-          Create Account
-        </h2>
-        <input
-          type="text"
-          placeholder="Full Name"
-          className="w-full px-4 py-3 rounded bg-black border border-white/10 focus:outline-none focus:border-orange-500"
-        />
-        <input
-          type="email"
-          placeholder="Email"
-          className="w-full px-4 py-3 rounded bg-black border border-white/10 focus:outline-none focus:border-orange-500"
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          className="w-full px-4 py-3 rounded bg-black border border-white/10 focus:outline-none focus:border-orange-500"
-        />
-        <input
-          type="password"
-          placeholder="Confirm Password"
-          className="w-full px-4 py-3 rounded bg-black border border-white/10 focus:outline-none focus:border-orange-500"
-        />
-        <button className="w-full py-3 bg-orange-500 text-black font-bold rounded hover:scale-[1.02] transition">
-          Register
-        </button>
-        <p className="text-sm text-center opacity-60">
-          Already have an account?{" "}
-          <a href="/login" className="text-orange-500">
-            Login
-          </a>
-        </p>
-      </form>
-    </div>
-  );
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+export default function Register(){
+
+const navigate = useNavigate();
+
+const [name,setName] = useState("");
+const [email,setEmail] = useState("");
+const [password,setPassword] = useState("");
+
+const handleRegister = async(e)=>{
+e.preventDefault();
+
+const res = await fetch("http://localhost:3000/register",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({name,email,password})
+});
+
+const data = await res.json();
+
+if(data.success){
+alert(data.message);
+navigate("/login");
+}else{
+alert(data.message || "Registration failed");
+}
+}
+
+return(
+
+<div className="min-h-screen flex items-center justify-center bg-black text-white">
+
+<form onSubmit={handleRegister} className="bg-zinc-900 p-8 rounded-xl w-96 space-y-4">
+
+<h2 className="text-2xl font-bold text-center">Create Account</h2>
+
+<input
+type="text"
+placeholder="Name"
+className="w-full p-3 bg-black border border-gray-700 rounded"
+onChange={(e)=>setName(e.target.value)}
+/>
+
+<input
+type="email"
+placeholder="Email"
+className="w-full p-3 bg-black border border-gray-700 rounded"
+onChange={(e)=>setEmail(e.target.value)}
+/>
+
+<input
+type="password"
+placeholder="Password"
+className="w-full p-3 bg-black border border-gray-700 rounded"
+onChange={(e)=>setPassword(e.target.value)}
+/>
+
+<button className="w-full bg-orange-500 py-3 rounded font-bold">
+Register
+</button>
+
+</form>
+
+</div>
+
+)
+
 }
