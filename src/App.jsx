@@ -12,7 +12,8 @@ import Product from "./pages/Product";
 import Footer from "./components/Footer";
 import UserDashboard from "./pages/UserDashboard";
 import AccountDashboard from "./pages/AccountDashboard";
-import ProductDetail from "./pages/ProductDetail";  
+import ProductDetail from "./pages/ProductDetail";
+import AdminDashboard from "./pages/admin/AdminDashboard";
 
 function App() {
   const [category, setCategory] = useState("all");
@@ -45,6 +46,7 @@ function App() {
         <Route path="/account" element={<UserDashboard />} />
         <Route path="/account" element={<AccountDashboard />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/admin" element={<AdminDashboard />} />
         <Route path="/product/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>
           setCart(cart.filter((item) => item.id !== id))

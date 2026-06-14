@@ -1,22 +1,26 @@
 import { useState } from "react";
-import Sidebar from "./Sidebar";
-import DashboardView from "./DashboardView";
-import ProductsView from "./ProductsView";
-import OrdersView from "./OrdersView";
-import AnalyticsView from "./AnalyticsView";
+import { Sidebar } from "./components/Sidebar";
+import { Dashboard } from "./components/Dashboard";
+import { Products } from "./components/Products";
+import { Orders } from "./components/Orders";
+import { Reports } from "./components/Reports";
+import { Categories } from "./components/Categories";
+import { Users } from "./components/Users";
 
 export default function AdminDashboard() {
   const [view, setView] = useState("dashboard");
 
   return (
     <div className="h-screen flex overflow-hidden bg-black text-white">
-      <Sidebar view={view} setView={setView} />
+      <Sidebar current={view} onNavigate={setView} onLogout={() => {}} />
 
       <main className="flex-1 overflow-auto">
-        {view === "dashboard" && <DashboardView />}
-        {view === "products" && <ProductsView />}
-        {view === "orders" && <OrdersView />}
-        {view === "analytics" && <AnalyticsView />}
+        {view === "dashboard" && <Dashboard />}
+        {view === "products" && <Products />}
+        {view === "orders" && <Orders />}
+        {view === "reports" && <Reports />}
+        {view === "categories" && <Categories />}
+        {view === "users" && <Users />}
       </main>
     </div>
   );
