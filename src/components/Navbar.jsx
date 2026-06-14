@@ -1,11 +1,12 @@
 import { useState, useContext } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
 export default function Navbar({ cartCount = 0, onCartClick }) {
   const [scrolled, setScrolled] = useState(false);
   const { user, logout } = useContext(AuthContext);
   const navigate = useNavigate();
+  const location = useLocation();
   
   // Optional: scroll effect
   window.addEventListener("scroll", () => { setScrolled(window.scrollY > 10);});
@@ -14,6 +15,15 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
     logout();
     navigate("/login");
   };
+
+  const navItems = [
+    { label: "Home", path: "/" },
+    { label: "New Drops", path: "/new-drops" },
+    { label: "Trending", path: "/trending" },
+    { label: "Discount", path: "/sale" }
+  ];
+
+  const isActive = (path) => location.pathname === path;
   
   return (
     <nav className={`fixed top-0 bg-white dark:bg-black border-b border-black/10 dark:border-white/10 left-0 right-0 z-40 backdrop-blur-md border-b transition-all duration-300 ${ scrolled ? "bg-black/80" : "bg-black/60" }`}>
@@ -30,10 +40,22 @@ export default function Navbar({ cartCount = 0, onCartClick }) {
           </div>
           {/* Nav Links */}
           <div className="hidden md:flex items-center gap-8 text-white">
-            <a href="#new" className="nav-link relative font-medium"> New Drops</a>
-            <a href="#trending" className="nav-link relative font-medium">Trending</a>
-            <a href="#sale" className="nav-link relative font-medium">Sale 🏷️</a>
-            <button id="theme-toggle" className="w-10 h-10 rounded-full flex items-center justify-center transition hover:scale-110">🌙</button>
+            {navItems.map((item) => (
+              <div key={item.path} className="relative">
+                <button 
+                  onClick={() => navigate(item.path)} 
+                  className={`nav-link relative font-medium transition-colors duration-300 ${
+                    isActive(item.path) ? "text-orange-500" : "hover:text-orange-500"
+                  }`}
+                >
+                  {item.label}
+                </button>
+                {/* Active Underline */}
+                {isActive(item.path) && (
+                  <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-orange-500 rounded-full"></div>
+                )}
+              </div>
+            ))}
           </div>
           {/* Right Actions */}
           <div className="flex items-center gap-4">

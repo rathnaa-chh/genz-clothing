@@ -15,6 +15,10 @@ import AccountDashboard from "./pages/AccountDashboard";
 import ProductDetail from "./pages/ProductDetail";  
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import ProtectedRoute from "./components/ProtectedRoute";
+import Trending from "./pages/Trending";
+import NewDrop from "./pages/NewDrop";
+import Sale from "./pages/Sale";
+import Checkout from "./pages/Checkout";
 
 function App() {
   const [category, setCategory] = useState("all");
@@ -43,9 +47,12 @@ function App() {
               <ProductsGrid category={category} onAddToCart={addToCart} />
             </>
         }/>
+        <Route path="/trending" element={<Trending />} />
+        <Route path="/new-drops" element={<NewDrop />} />
+        <Route path="/sale" element={<Sale />} />
         <Route path="/login" element={<Login/>}/>
         <Route path="/register" element={<Register />} />
-        <Route path="/product/:id" element={<ProductDetail />} />
+        <Route path="/product/:id" element={<ProductDetail onAddToCart={addToCart} />} />
         <Route path="/admin" element={
           <ProtectedRoute requiredRole="admin">
             <AdminDashboard/>
@@ -64,6 +71,9 @@ function App() {
         <Route path="/cart" element={<CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>
           setCart(cart.filter((item) => item.id !== id))
         }/>
+        } />
+        <Route path="/checkout" element={
+          <Checkout cart={cart} />
         } />
       </Routes>
       <CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>

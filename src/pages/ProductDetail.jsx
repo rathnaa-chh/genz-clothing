@@ -24,7 +24,7 @@ const products = [
   { id: 20, name: "Baseball Cap", price: 19.99, category: "Accessories", detail: "Classic baseball cap for everyday wear.", image: "acc7.jpg" },
 ];
 
-export default function ProductDetail() {
+export default function ProductDetail({ onAddToCart }) {
 
   const { id } = useParams();
   const navigate = useNavigate();
@@ -37,20 +37,13 @@ export default function ProductDetail() {
 
   if (!product) return <p>Product not found</p>;
 
-  const addToCart = () => {
-
-    const cart = JSON.parse(localStorage.getItem("cart")) || [];
-
-    cart.push({
+  const handleAddToCart = () => {
+    onAddToCart({
       ...product,
       color,
       size,
       qty
     });
-
-    localStorage.setItem("cart", JSON.stringify(cart));
-
-    navigate("/cart");
   };
 
   const similarProducts = products.filter(
@@ -145,7 +138,7 @@ export default function ProductDetail() {
 
 
           <button
-            onClick={addToCart}
+            onClick={handleAddToCart}
             className="mt-8 px-6 py-3 bg-black text-white rounded-lg hover:opacity-80"
           >
             🛒 Add to Cart
