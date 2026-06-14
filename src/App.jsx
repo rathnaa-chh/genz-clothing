@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import { useState } from "react";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -12,9 +12,16 @@ import Product from "./pages/Product";
 import Footer from "./components/Footer";
 import UserDashboard from "./pages/UserDashboard";
 import AccountDashboard from "./pages/AccountDashboard";
-import ProductDetail from "./pages/ProductDetail";  
+import ProductDetail from "./pages/ProductDetail";
+import Trending from "./pages/Trending";
+import NewDrop from "./pages/NewDrop";
+import Sale from "./pages/Sale";
+import Checkout from "./pages/Checkout";
+import AdminDashboard from "./pages/admin/AdminDashboard";  
 
 function App() {
+  const location = useLocation();
+  const isAdmin = location.pathname === "/admin";
   const [category, setCategory] = useState("all");
   const [cart, setCart] = useState([]);
   const [cartOpen, setCartOpen] = useState(false);
@@ -31,7 +38,7 @@ function App() {
   };
   return (
     <>
-      <Navbar cartCount={cart.reduce((s, i) => s + i.qty, 0)} onCartClick={() => setCartOpen(true)} />
+      {!isAdmin && <Navbar cartCount={cart.reduce((s, i) => s + i.qty, 0)} onCartClick={() => setCartOpen(true)} />}
       <Routes>
         <Route path="/" element={
           <>
@@ -54,11 +61,12 @@ function App() {
         <Route path="/checkout" element={
           <Checkout cart={cart} />
         } />
+        <Route path="/admin" element={<AdminDashboard />} />
       </Routes>
-      <CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>
+      {!isAdmin && <CartSidebar open={cartOpen} cart={cart} onClose={() => setCartOpen(false)} onRemove={(id) =>
         setCart(cart.filter((item) => item.id !== id))
-      }/>
-      <Footer />
+      }/>}
+      {!isAdmin && <Footer />}
     </>
   );
 }
